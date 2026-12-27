@@ -91,7 +91,7 @@
     .link { color: var(--berry); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 
     /* ---------- Kepala halaman + barbel ---------- */
-    .top { background: var(--sky); color: var(--text); padding-top: env(safe-area-inset-top); }
+    .top { overflow-x: clip; background: var(--sky); color: var(--text); padding-top: env(safe-area-inset-top); }
     .bar { display: flex; align-items: center; gap: 10px; min-height: 64px; }
     .brand { font-family: var(--display); font-weight: 800; font-size: 22px; margin-right: auto; letter-spacing: -.01em; }
     .top .btn { background: #fff; color: var(--text); }
@@ -104,7 +104,7 @@
     .today-week { font-weight: 600; }
     .today h1 { font-size: clamp(34px, 9vw, 60px); font-weight: 800; letter-spacing: -.02em; margin: 4px 0 8px; line-height: 1; }
     .today-sub { max-width: 52ch; }
-    .barbell { position: relative; display: flex; align-items: center; gap: 4px; height: 172px; margin: 22px 0 6px; padding-left: 42px; }
+    .barbell { transform-origin: 26px 50%; position: relative; display: flex; align-items: center; gap: 4px; height: 172px; margin: 22px 0 6px; padding-left: 42px; }
     .barbell::before { content: ''; position: absolute; left: -18px; right: 0; height: 14px; border-radius: 0 7px 7px 0; background: linear-gradient(#4f8fe6 0 35%, #1764d1 35% 100%); }
     .barbell::after { content: ''; position: absolute; left: 18px; width: 16px; height: 48px; border-radius: 5px; background: linear-gradient(90deg, #4f8fe6 0 40%, #1764d1 40% 100%); }
     .plate {
@@ -116,9 +116,9 @@
     }
     .plate .mark { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid rgba(18,48,92,.4); display: grid; place-items: center; }
     .plate.done .mark { background: var(--text); border-color: var(--text); color: #fff; }
+    .plate svg.off { visibility: hidden; }
     .plate svg.i { width: 18px; height: 18px; stroke-width: 3.5; }
     .plate.now:not(.done) { outline: 3px solid var(--text); outline-offset: -3px; }
-    .plate:hover { transform: translateY(-4px); }
     .plate:nth-child(1) { --h: 172px; } .plate:nth-child(2) { --h: 156px; } .plate:nth-child(3) { --h: 140px; }
     .plate:nth-child(4) { --h: 124px; } .plate:nth-child(5) { --h: 108px; }
 
@@ -142,6 +142,22 @@
     .tab-btn[aria-current=page] svg.i { transform: translateY(-2px) scale(1.12); }
     #tab-ind { position: absolute; top: 0; left: 0; height: 4px; width: 40px; border-radius: 0 0 4px 4px; background: var(--berry); transition: transform .38s var(--out), width .38s var(--out); }
 
+    /* ---------- Awan, riak, judul ---------- */
+    .clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+    .clouds i { position: absolute; top: var(--y); left: 0; width: 100%; animation: drift var(--t) linear var(--d) infinite; }
+    .clouds i::before { content: ''; display: block; width: 104px; height: 30px; border-radius: 99px; background: #fff; opacity: .42; scale: var(--s); box-shadow: 0 0 0 0 #fff; }
+    .clouds i::after { content: ''; position: absolute; left: 26px; top: -20px; width: 50px; height: 50px; border-radius: 50%; background: #fff; opacity: .42; scale: var(--s); clip-path: inset(0 0 30px 0); }
+    @keyframes drift { from { transform: translateX(-130px); } to { transform: translateX(calc(100% + 30px)); } }
+    .top, .fuel { position: relative; }
+    .top > .wrap, .fuel > :not(.clouds), .finish { position: relative; z-index: 1; }
+    .ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; z-index: 2; }
+    .btn, .chip, .food, .mine-add, .stats button, .stepper button { position: relative; overflow: hidden; }
+    .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; } .w > span { display: inline-block; transform-origin: 0 100%; }
+    .plate.now:not(.done) .mark { animation: beat 1.8s ease-in-out infinite; }
+    @keyframes beat { 50% { transform: scale(1.22); border-color: var(--text); } }
+    #weight-progress-bar { transform-origin: left; }
+    .dish { cursor: pointer; }
+
     /* ---------- Isi ---------- */
     main { overflow-x: clip; }
     .block { padding: 30px 0 6px; }
@@ -149,6 +165,7 @@
     .head h2 { font-size: 26px; letter-spacing: -.01em; }
     .head p { color: var(--muted); max-width: 58ch; margin-top: 4px; }
     .scroll { display: flex; gap: 8px; overflow-x: auto; margin-inline: -18px; padding: 4px 18px 10px; scrollbar-width: none; }
+    .scroll > .chip { flex: none; }
     .scroll::-webkit-scrollbar { display: none; }
     .chip { min-height: 44px; padding: 8px 16px; border-radius: 99px; font-weight: 700; white-space: nowrap; background: #fff; border: 1px solid var(--line); color: var(--berry-dark); }
     .chip.on { background: var(--wine); border-color: var(--wine); color: #fff; }
@@ -333,7 +350,9 @@
     #finish-modal { background: var(--sky); color: var(--text); padding: 0; }
     .finish { margin: auto; width: 100%; max-width: 460px; padding: 30px 24px; overflow: hidden; }
     .finish h2 { font-size: clamp(44px, 13vw, 64px); font-weight: 800; line-height: .98; letter-spacing: -.02em; }
-    .finish .barbell { margin: 38px 0; }
+    #finish-stage { padding-top: 92px; margin-bottom: 34px; }
+    .finish .barbell { margin: 0; }
+    #finish-shadow { height: 12px; margin: 8px 0 0 24px; border-radius: 50%; background: #12305c; opacity: .22; }
     .finish p { font-size: 17px; margin-top: 12px; }
 
     #sync-label { display: inline; } .spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(-360deg); } }
@@ -383,7 +402,8 @@
     }
     @media (min-width: 980px) { .tools { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 380px) { #sync-label { display: none !important; } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    html.calm .clouds { display: none; }
+    html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
   </style>
 </head>
 <body>
@@ -514,10 +534,11 @@
 
   <!-- PERAYAAN SAAT SEMUA SET SELESAI -->
   <div id="finish-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+    <div class="clouds" aria-hidden="true"><i style="--y:14%;--s:1;--t:58s;--d:-12s"></i><i style="--y:46%;--s:.65;--t:80s;--d:-50s"></i><i style="--y:70%;--s:.85;--t:68s;--d:-33s"></i></div>
     <div class="finish">
       <h2 id="finish-title"></h2>
       <p id="finish-sub"></p>
-      <div class="barbell" id="finish-barbell"></div>
+      <div id="finish-stage"><div class="barbell" id="finish-barbell"></div><div id="finish-shadow"></div></div>
       <div style="display:grid;gap:10px">
         <button onclick="closeModal('finish-modal'); switchTab('schedule')" class="btn sun full">Lihat jadwal</button>
         <button onclick="closeModal('finish-modal')" class="btn full" style="background:#fff;color:var(--text)">Tutup</button>
@@ -526,6 +547,7 @@
   </div>
 
   <header class="top">
+    <div class="clouds" aria-hidden="true"><i style="--y:14%;--s:1;--t:58s;--d:-12s"></i><i style="--y:46%;--s:.65;--t:80s;--d:-50s"></i><i style="--y:70%;--s:.85;--t:68s;--d:-33s"></i></div>
     <div class="wrap">
       <div class="bar">
         <div class="brand">Kiya's Fit</div>
@@ -593,6 +615,10 @@
             <button onclick="openIosGuide()" id="btn-ios-install" class="btn">Pasang di iPhone</button>
           </div>
         </div>
+        <div class="block remind">
+          <div><h2>Animasi</h2><p class="muted" id="motion-text"></p></div>
+          <button onclick="toggleMotion()" id="btn-motion" class="btn"></button>
+        </div>
       </div>
     </section>
 
@@ -640,7 +666,8 @@
     <section id="tab-nutrition" class="hidden">
       <div class="wrap meals">
         <div class="fuel" aria-label="Ringkasan hari ini">
-          <div class="dish" id="dish">
+          <div class="clouds" aria-hidden="true"><i style="--y:14%;--s:1;--t:58s;--d:-12s"></i><i style="--y:46%;--s:.65;--t:80s;--d:-50s"></i><i style="--y:70%;--s:.85;--t:68s;--d:-33s"></i></div>
+          <div class="dish" id="dish" onclick="jumpDish()">
             <svg class="dish-ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="93" stroke="#ffffff" stroke-opacity=".6"/><circle id="cal-donut" class="v" cx="100" cy="100" r="93" pathLength="100" stroke="#ff8a3d"/></svg>
             <div class="dish-plate"></div>
             <div id="dish-items"></div>
@@ -787,7 +814,28 @@
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';'); }
 
     // ---------- ANIMASI ----------
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Bawaannya ikut setelan perangkat (Kurangi Gerakan). Pilihan lewat tombol di aplikasi menang, disimpan per perangkat.
+    const deviceCalm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let animPref = null;
+    try { animPref = localStorage.getItem('kiyasfit_animasi'); } catch (e) {}
+    const calm = { get matches() { return animPref ? animPref === 'mati' : deviceCalm.matches; } };
+    function applyMotion() {
+      document.documentElement.classList.toggle('calm', calm.matches);
+      const b = document.getElementById('btn-motion');
+      b.textContent = calm.matches ? 'Nyalakan animasi' : 'Matikan animasi';
+      document.getElementById('motion-text').textContent = !calm.matches ? 'Animasi menyala di perangkat ini.'
+        : animPref ? 'Animasi dimatikan di perangkat ini.' : 'Mati karena setelan perangkatmu mengurangi gerakan.';
+    }
+    function toggleMotion() {
+      animPref = calm.matches ? 'nyala' : 'mati';
+      try { localStorage.setItem('kiyasfit_animasi', animPref); } catch (e) {}
+      applyMotion();
+      if (calm.matches) return;
+      window.scrollTo(0, 0);
+      const bar = document.getElementById('barbell');
+      loadPlates(bar);
+    }
+    deviceCalm.addEventListener?.('change', applyMotion);
     const SPRING = 'cubic-bezier(.3,1.5,.5,1)', OUT = 'cubic-bezier(.2,.8,.2,1)';
     function anim(el, frames, opt) { if (el && !calm.matches && el.animate) return el.animate(frames, { duration: 350, easing: OUT, fill: 'backwards', ...opt }); }
 
@@ -831,6 +879,60 @@
       A.slice(B.length).forEach(x => x.remove());
     }
 
+    // Judul muncul kata demi kata dari bawah
+    function splitIn(el) {
+      const t = el.textContent;
+      if (calm.matches || !t) return;
+      el.innerHTML = t.split(' ').map(w => `<span class="w"><span>${esc(w)}</span></span>`).join(' ');
+      el.querySelectorAll('.w > span').forEach((w, i) => anim(w, [{ transform: 'translateY(110%) rotate(6deg)' }, { transform: 'none' }], { duration: 560, delay: i * 70 }));
+    }
+
+    // Isi halaman naik satu per satu saat pertama terlihat
+    let revealer = null;
+    function revealTab(name) {
+      revealer?.disconnect();
+      if (calm.matches || !('IntersectionObserver' in window)) return;
+      let queue = 0, qt = null;
+      revealer = new IntersectionObserver((es, ob) => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        ob.unobserve(e.target);
+        const k = Math.min(queue++, 9);
+        clearTimeout(qt); qt = setTimeout(() => { queue = 0; }, 60);
+        anim(e.target, [{ transform: 'translateY(34px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: k * 55 });
+        const art = e.target.querySelector('.food-art svg, .bite > svg');
+        if (art) anim(art, [{ transform: 'scale(.3) rotate(-30deg)' }, { transform: 'none' }], { duration: 560, delay: k * 55 + 120, easing: SPRING });
+        if (e.target.classList.contains('panel')) anim(document.getElementById('weight-progress-bar'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 1000, delay: 250 });
+      }), { rootMargin: '0px 0px 30px 0px' });
+      document.querySelectorAll(`#tab-${name} :is(.stats, .head, .day, .panel, .remind, .ex, .tool, .food, .bite, .mine, .habit, .add > h2, .foodform)`).forEach(el => revealer.observe(el));
+    }
+
+    // Tiap ikon menu punya gerakannya sendiri
+    const ICON_MOVES = {
+      schedule: [{ transform: 'none' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(11deg)' }, { transform: 'rotate(-6deg)' }, { transform: 'none' }],
+      gym: [{ transform: 'none' }, { transform: 'translateY(4px)' }, { transform: 'translateY(-11px)' }, { transform: 'translateY(-11px)' }, { transform: 'none' }],
+      tutorial: [{ transform: 'none' }, { transform: 'scaleX(.15)' }, { transform: 'scaleX(1.15)' }, { transform: 'none' }],
+      nutrition: [{ transform: 'none' }, { transform: 'rotate(18deg)' }, { transform: 'rotate(-18deg)' }, { transform: 'rotate(10deg)' }, { transform: 'none' }]
+    };
+
+    // Riak di titik yang disentuh
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest?.('.btn, .chip, .set, .food, .mine-add, .stats button, .stepper button');
+      if (!b || b.disabled || calm.matches) return;
+      const box = b.getBoundingClientRect(), d = Math.max(box.width, box.height) * 2, dot = document.createElement('i');
+      dot.className = 'ripple';
+      dot.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - box.left - d / 2}px;top:${e.clientY - box.top - d / 2}px`;
+      b.appendChild(dot);
+      const a = anim(dot, [{ transform: 'scale(0)', opacity: .28 }, { transform: 'scale(1)', opacity: 0 }], { duration: 620 });
+      if (a) a.onfinish = () => dot.remove(); else dot.remove();
+    });
+
+    // Ketuk piring: makanannya melompat
+    function jumpDish() {
+      const items = document.querySelectorAll('#dish-items svg');
+      items.forEach((x, i) => anim(x, [{ translate: '0 0' }, { translate: `${(i % 2 ? 1 : -1) * 6}px -46px`, rotate: `${i % 2 ? 25 : -25}deg`, offset: .45 }, { translate: '0 0', rotate: '0deg', offset: .82 }, { translate: '0 -7px', offset: .9 }, { translate: '0 0' }], { duration: 760, delay: i * 45, easing: 'ease-in-out' }));
+      anim(document.querySelector('.dish-plate'), [{ transform: 'none' }, { transform: 'scale(.96)' }, { transform: 'scale(1.02)' }, { transform: 'none' }], { duration: 420 });
+    }
+
     function moveTabIndicator() {
       const b = document.querySelector('.tab-btn[aria-current=page]'), ind = document.getElementById('tab-ind');
       const w = Math.min(56, b.offsetWidth - 20);
@@ -838,15 +940,31 @@
       ind.style.transform = `translateX(${b.offsetLeft + (b.offsetWidth - w) / 2}px)`;
     }
 
-    // Piringan masuk ke barbel satu per satu
-    function loadPlates(bar, only) {
-      [...bar.children].forEach((p, i) => {
-        if (only !== undefined && only !== i) return;
-        anim(p, [{ transform: `translateX(${only === undefined ? 340 : 200}px)` }, { transform: 'translateX(-5px)', offset: .75 }, { transform: 'none' }], { duration: 520, delay: only === undefined ? 90 * i : 350, easing: 'cubic-bezier(.3,.7,.3,1)' });
-      });
+    // Jarak dari tempat piringan sampai keluar layar kanan
+    const offRight = p => window.innerWidth - p.getBoundingClientRect().left + 24;
+    // Batang sedikit melentur lalu tenang lagi
+    function whip(bar, delay, deg = .9) {
+      anim(bar, [{ transform: 'rotate(0)' }, { transform: `rotate(${deg}deg)`, offset: .25 }, { transform: `rotate(${-deg * .5}deg)`, offset: .5 }, { transform: `rotate(${deg * .2}deg)`, offset: .75 }, { transform: 'rotate(0)' }], { duration: 620, delay, easing: 'ease-in-out', composite: 'add' });
     }
-    function liftBar(bar, delay) {
-      anim(bar, [{ transform: 'none' }, { transform: 'translateY(8px)', offset: .15 }, { transform: 'translateY(-34px)', offset: .45 }, { transform: 'translateY(-34px)', offset: .7 }, { transform: 'translateY(3px)', offset: .92 }, { transform: 'none' }], { duration: 1500, delay, easing: 'ease-in-out' });
+    // Pasang piringan dari ujung kanan, yang paling dalam lebih dulu, jadi tidak ada yang saling menembus
+    let introEnd = 0;
+    function loadPlates(bar) {
+      const ps = [...bar.children], step = 170, dur = 560;
+      ps.forEach((p, i) => {
+        anim(p, [{ transform: `translateX(${offRight(p)}px)` }, { transform: 'none' }], { duration: dur, delay: i * step, easing: 'cubic-bezier(.16,.84,.3,1)' });
+        anim(p.querySelector('.mark'), [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 320, delay: i * step + dur - 60, easing: SPRING });
+      });
+      whip(bar, step * (ps.length - 1) + dur - 160);
+      introEnd = calm.matches ? 0 : performance.now() + step * (ps.length - 1) + dur + 350;
+    }
+    // Sesi baru dicentang: piringannya melompat kecil dan tandanya muncul
+    function markPlate(p) {
+      anim(p, [{ transform: 'none' }, { transform: 'scale(1.06,.93)', offset: .2 }, { transform: 'translateY(-16px) scale(.97,1.04)', offset: .5 }, { transform: 'scale(1.04,.96)', offset: .8 }, { transform: 'none' }], { duration: 560, easing: 'ease-in-out' });
+      anim(p.querySelector('.mark'), [{ transform: 'scale(0) rotate(-120deg)' }, { transform: 'none' }], { duration: 480, delay: 180, easing: SPRING });
+    }
+    // Gelombang melewati semua piringan
+    function wavePlates(bar, delay = 0) {
+      [...bar.children].forEach((p, i) => anim(p, [{ transform: 'none' }, { transform: 'translateY(-14px)' }, { transform: 'none' }], { duration: 460, delay: delay + i * 80, easing: 'ease-in-out' }));
     }
 
     let lastFocus = null, closeT = null, closingId = null;
@@ -952,7 +1070,7 @@
       const dow = (new Date().getDay() + 6) % 7;
       const active = realWeek >= 0 && realWeek <= 7;
       const today = active ? dayScheduleTemplate[dow] : null;
-      const set = (id, t) => { document.getElementById(id).textContent = t; };
+      const set = (id, t) => { const e = document.getElementById(id); if (e.textContent === t) return; e.textContent = t; if (id === 'today-title') splitIn(e); };
       const cta = (t, fn) => { set('today-cta', t); document.getElementById('today-cta').onclick = fn; };
       const next = active ? dayScheduleTemplate.slice(dow + 1).find(d => d.dayKey) || (week < 7 ? dayScheduleTemplate[0] : null) : null;
 
@@ -985,32 +1103,49 @@
       if (sig === lastPlates) return;
       const bar = document.getElementById('barbell');
       const before = lastPlates;
-      bar.innerHTML = plateHtml(flags, active ? dow : -1);
-      if (!before) loadPlates(bar);
-      else flags.forEach((on, i) => { if (on && before[i] === '0') anim(bar.children[i], [{ transform: 'translateX(60px)' }, { transform: 'none' }], { duration: 420, easing: SPRING }); });
-      if (before && flags.every(Boolean)) liftBar(bar, 450);
+      if (!before) { bar.innerHTML = plateHtml(flags, active ? dow : -1); loadPlates(bar); }
+      else {
+        morph(bar, plateHtml(flags, active ? dow : -1));
+        const fresh = flags.map((on, i) => on && before[i] === '0' ? i : -1).filter(i => i >= 0);
+        const wait = Math.max(0, introEnd - performance.now()); // jangan potong gerak pembuka
+        fresh.forEach((i, k) => setTimeout(() => markPlate(bar.children[i]), wait + k * 90));
+        if (fresh.length && flags.every(Boolean)) wavePlates(bar, wait + 700);
+      }
       lastPlates = sig;
     }
     function weekPlates(week) { return dayScheduleTemplate.filter(d => d.dayKey).map(d => +!!appState.completedDates[dateKey(programDate(week, d.offset))]); }
     function plateHtml(flags, todayOffset) {
       return dayScheduleTemplate.filter(d => d.dayKey).map((d, i) => `
         <button class="plate ${flags[i] ? 'done' : ''} ${d.offset === todayOffset ? 'now' : ''}" style="--pc:var(--p-${d.dayKey})" onclick="openWorkoutDay('${d.dayKey}')" aria-label="${d.label}, ${flags[i] ? 'selesai' : 'belum selesai'}">
-          <span class="mark">${flags[i] ? '<svg class="i"><use href="#i-check"/></svg>' : ''}</span>${d.label.slice(0, 3)}
+          <span class="mark"><svg class="i ${flags[i] ? '' : 'off'}"><use href="#i-check"/></svg></span>${d.label.slice(0, 3)}
         </button>`).join('');
     }
 
     // Layar perayaan: piringan hari ini dipasang ke barbel
     function celebrate(day) {
       const flags = weekPlates(programWeek()), total = flags.reduce((a, b) => a + b, 0);
-      const idx = dayScheduleTemplate.filter(d => d.dayKey).findIndex(d => d.dayKey === day);
+      const days = dayScheduleTemplate.filter(d => d.dayKey);
       const full = total === 5, bar = document.getElementById('finish-barbell');
       document.getElementById('finish-title').textContent = full ? 'Satu minggu penuh!' : `Sesi ${appState.workouts[day].dayName} tuntas!`;
       document.getElementById('finish-sub').textContent = full ? 'Kelima sesi minggu ini selesai. Barbelnya sudah lengkap.' : `${total} dari 5 sesi minggu ini. Tutup dengan ${appState.workouts[day].cardio}.`;
-      bar.innerHTML = plateHtml(flags, -1).replace(/<button/g, '<div').replace(/<\/button>/g, '</div>').replace(/onclick="[^"]*"/g, '');
+      // Hanya piringan yang sudah selesai, dan yang baru dipasang paling luar
+      const order = [...days.filter((d, i) => flags[i] && d.dayKey !== day), days.find(d => d.dayKey === day)];
+      bar.innerHTML = order.map(d => `<div class="plate done" style="--pc:var(--p-${d.dayKey});--h:${172 - days.indexOf(d) * 16}px"><span class="mark"><svg class="i"><use href="#i-check"/></svg></span>${d.label.slice(0, 3)}</div>`).join('');
       openModal('finish-modal');
-      loadPlates(bar, idx);
-      liftBar(bar, 950);
-      setTimeout(() => { if (typeof confetti === 'function') confetti({ disableForReducedMotion: true, particleCount: 90, spread: 80, origin: { y: .55 }, zIndex: 130, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] }); }, calm.matches ? 0 : 850);
+      splitIn(document.getElementById('finish-title'));
+      const last = bar.lastElementChild, stage = document.getElementById('finish-stage');
+      anim(last, [{ transform: `translateX(${offRight(last)}px)` }, { transform: 'none' }], { duration: 640, delay: 350, easing: 'cubic-bezier(.16,.84,.3,1)' });
+      anim(last.querySelector('.mark'), [{ transform: 'scale(0) rotate(-120deg)' }, { transform: 'none' }], { duration: 420, delay: 900, easing: SPRING });
+      // Ambil ancang-ancang, angkat, tahan, turunkan, lalu memantul sedikit di lantai
+      const T = { duration: 2100, delay: 1300 };
+      anim(bar, [
+        { transform: 'none', easing: 'ease-out' }, { transform: 'translateY(4px) rotate(.6deg)', offset: .1, easing: 'cubic-bezier(.3,0,.2,1)' },
+        { transform: 'translateY(-64px) rotate(-.8deg)', offset: .38, easing: 'ease-out' }, { transform: 'translateY(-60px)', offset: .5, easing: 'linear' }, { transform: 'translateY(-60px)', offset: .66, easing: 'cubic-bezier(.5,0,.9,.6)' },
+        { transform: 'none', offset: .84, easing: 'ease-out' }, { transform: 'translateY(-9px)', offset: .91, easing: 'ease-in' }, { transform: 'none' }
+      ], { ...T, easing: 'linear' });
+      anim(document.getElementById('finish-shadow'), [{ transform: 'none', opacity: .22 }, { transform: 'scaleX(.72)', opacity: .1, offset: .4 }, { transform: 'scaleX(.72)', opacity: .1, offset: .66 }, { transform: 'none', opacity: .22, offset: .84 }, { transform: 'none', opacity: .22 }], T);
+      anim(stage, [{ transform: 'none' }, { transform: 'translateY(4px)' }, { transform: 'translateY(-2px)' }, { transform: 'none' }], { duration: 260, delay: 1300 + 2100 * .84 });
+      setTimeout(() => { if (typeof confetti === 'function' && !calm.matches) confetti({ particleCount: 110, spread: 90, origin: { y: .5 }, zIndex: 130, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] }); }, 2150);
     }
 
     function stopRestTimer() {
@@ -1235,7 +1370,12 @@
       document.getElementById('today-hero').classList.toggle('hidden', tName !== 'schedule');
       window.scrollTo(0, 0);
       moveTabIndicator();
+      if (dir) { anim(document.querySelector(`#tab-btn-${tName} svg`), ICON_MOVES[tName], { duration: 620, easing: 'ease-in-out' }); setTimeout(() => revealTab(tName), 0); }
       if (dir) anim(document.getElementById('tab-' + tName), [{ transform: `translateX(${dir * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
+      if (dir && tName === 'nutrition') {
+        anim(document.querySelector('.dish-plate'), [{ transform: 'scale(.4) rotate(-40deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: SPRING });
+        document.querySelectorAll('#dish-items svg').forEach((x, i) => anim(x, [{ translate: '0 -120px', opacity: 0 }, { translate: '0 0', opacity: 1, offset: .7 }, { translate: '0 -8px', offset: .85 }, { translate: '0 0' }], { duration: 620, delay: 260 + i * 80, easing: 'ease-in' }));
+      }
       if (dir && tName === 'nutrition') document.querySelectorAll('.dish-ring .v').forEach(c => anim(c, [{ strokeDasharray: '0 100' }, { strokeDasharray: c.style.strokeDasharray }], { duration: 1000, delay: 120 }));
       if (tName === 'gym') { renderWorkoutSection(); }
       if (tName === 'schedule') drawInteractiveWeightChart('main-weight-chart', '#1764d1', false);
@@ -1254,9 +1394,10 @@
       if (isNaN(v) || v < 35 || v > 150) return showToast('Isi berat badan antara 35 dan 150 kg');
       appState.currentWeight = v;
       appState.weightHistory.push({ date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), weight: v });
-      if (typeof confetti === 'function') confetti({ disableForReducedMotion: true, particleCount: 50, spread: 65, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] });
+      if (typeof confetti === 'function' && !calm.matches) confetti({ particleCount: 50, spread: 65, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] });
       renderWeightTracker();
       drawLine();
+      anim(document.getElementById('current-weight-display'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 600, easing: 'ease-in-out' });
       showToast(`${v.toFixed(1)} kg tercatat`);
       saveState();
     }
@@ -1373,7 +1514,7 @@
     function toggleCalendarDay(dk) {
       appState.completedDates[dk] = !appState.completedDates[dk];
       if (appState.completedDates[dk]) {
-        if (typeof confetti === 'function') confetti({ disableForReducedMotion: true, particleCount: 55, spread: 70, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] });
+        if (typeof confetti === 'function' && !calm.matches) confetti({ particleCount: 55, spread: 70, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] });
         showToast('Mantap, sesi latihan selesai!');
       }
       renderCalendar(); saveState();
@@ -1388,7 +1529,10 @@
       clearInterval(rInt); restSec = restTotal = sec; updateRestDisplay();
       document.getElementById('rest-float').classList.remove('hidden');
       rInt = setInterval(() => {
-        if (restSec > 0) { restSec--; updateRestDisplay(); }
+        if (restSec > 0) {
+          restSec--; updateRestDisplay();
+          if (restSec <= 5) anim(document.getElementById('rest-float-time'), [{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 480, easing: SPRING });
+        }
         else { stopRestTimer(); playChimeSound(); showToast('Istirahat selesai, lanjut set berikutnya!'); }
       }, 1000);
     }
@@ -1490,6 +1634,9 @@
       if (appState.completedSets[sk]) {
         const meta = exerciseMeta[id] || { step: 2.0, group: 'lower' };
         const rt = meta.step >= 2.5 ? 90 : 60;
+        const card = document.getElementById('workout-day-content').children[+sk.split('_')[1]];
+        anim(card, [{ transform: 'none' }, { transform: 'scale(1.025)' }, { transform: 'none' }], { duration: 340 });
+        anim(card?.querySelector('.thumb'), [{ transform: 'none' }, { transform: 'rotate(-9deg) scale(1.1)' }, { transform: 'rotate(6deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' });
         startRestTimer(rt); showToast(`Set selesai, istirahat ${rt} detik`);
       }
       syncSessionFromSets(sk.split('_')[0], wasFull);
@@ -1510,7 +1657,7 @@
         }
       });
       if (c === 0) return showToast('Centang ketiga set di satu alat dulu');
-      if (typeof confetti === 'function') confetti({ disableForReducedMotion: true, particleCount: 55, spread: 70, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] });
+      if (typeof confetti === 'function' && !calm.matches) confetti({ particleCount: 55, spread: 70, colors: ['#ffdc5e', '#ff983f', '#1764d1', '#ffffff', '#7cc6ff'] });
       renderWorkoutSection(); showToast(`${c} alat naik beban untuk minggu depan`); saveState();
     }
     function jumpToTutorial(id) {
@@ -2030,8 +2177,10 @@
     setupIosFullscreenPWA();
     loadLocalBackup();
     rollover();
+    applyMotion();
     refreshAllUI();
     moveTabIndicator();
+    revealTab('schedule');
     setInterval(checkRollover, 30000);
     syncFromCloud(false);
     document.fonts?.ready.then(() => { moveTabIndicator(); drawInteractiveWeightChart('main-weight-chart', '#1764d1', false); });
